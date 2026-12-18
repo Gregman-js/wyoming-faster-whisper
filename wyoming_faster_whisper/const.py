@@ -17,6 +17,7 @@ class SttLibrary(str, Enum):
     ONNX_ASR = "onnx-asr"
     FUNASR = "funasr"
     QWEN3_ASR = "qwen3-asr"
+    COHERE = "cohere"
 
 
 AUTO_LANGUAGE = "auto"
@@ -171,6 +172,36 @@ def qwen3_asr_language(language: Optional[str]) -> Optional[str]:
 QWEN3_ASR_LANGUAGES = {
     canonical_language_code(code) for code in _QWEN3_ASR_LANGUAGE_NAMES
 }
+
+# Cohere Transcribe 2. The 2B model is CohereLabs/cohere-transcribe-2.0, with
+# the same languages.
+COHERE_MODEL = "CohereLabs/cohere-transcribe-2.0-nano"
+COHERE_LANGUAGES = {
+    "ar",
+    "de",
+    "el",
+    "en",
+    "es",
+    "fr",
+    "it",
+    "ja",
+    "ko",
+    "nl",
+    "pl",
+    "pt",
+    "vi",
+    "zh",
+}
+
+
+def cohere_language(language: Optional[str]) -> Optional[str]:
+    """Return the Cohere Transcribe code for a language, or None to detect it."""
+    if not language:
+        return None
+
+    base = base_language(language)
+    return base if base in COHERE_LANGUAGES else None
+
 
 # sherpa's offline default: Fluid Speech Pro (FLUID_MODEL below), a fine-tune of
 # NeMo Parakeet TDT 0.6b v3 with the same 25 languages, for English as well.

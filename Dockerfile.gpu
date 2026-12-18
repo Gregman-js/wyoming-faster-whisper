@@ -57,7 +57,7 @@ RUN \
     \
     # Note the -gpu extras: they pull onnxruntime-gpu instead of onnxruntime.
     && .venv/bin/pip3 install --no-cache-dir \
-        -e '.[zeroconf,transformers,sherpa,onnx-asr-gpu,qwen3-asr-gpu,hass]' \
+        -e '.[zeroconf,cohere,sherpa,onnx-asr-gpu,qwen3-asr-gpu,hass]' \
     \
     # faster-whisper depends on onnxruntime (for its bundled Silero VAD), so the
     # CPU package arrives no matter what the extras ask for. Both packages

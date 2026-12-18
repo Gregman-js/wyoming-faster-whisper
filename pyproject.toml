@@ -74,6 +74,11 @@ dev = [
 transformers = [
     "transformers[torch]==5.23.0",
 ]
+# Cohere Transcribe 2 is on transformers' main branch only. The archive URL
+# needs no git, and conflicts with the transformers extra above.
+cohere = [
+    "transformers[torch] @ https://github.com/huggingface/transformers/archive/4d3c8dcf9064055d92f5ff36b6b5e25706cb79c0.tar.gz",
+]
 sherpa = [
     # 1.13.5: "SessionConfig." keys in provider config files, which
     # device.sherpa_session_provider() uses to turn off thread spinning.

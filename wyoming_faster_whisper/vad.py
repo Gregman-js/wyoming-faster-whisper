@@ -69,6 +69,40 @@ def clip_to_speech(
     return audio[start * chunk_bytes : end * chunk_bytes]
 
 
+def has_speech(
+    audio: bytes,
+    threshold: float = 0.5,
+    detector: Optional[SileroVoiceActivityDetector] = None,
+) -> bool:
+    """Return True if 16 kHz 16-bit mono PCM contains any VAD-detected speech.
+
+    Short-circuits on the first window at or above threshold. Returns False for
+    audio shorter than a single VAD window (32 ms / 512 samples). Processes one
+    window at a time so an audio length that is an exact multiple of the window
+    size does not drop its last window. A new detector is created per call
+    unless one is supplied; the detector is stateful, so a shared instance must
+    not be used across threads.
+    """
+    if not audio:
+        return False
+
+    if threshold <= 0:
+        return True
+
+    if detector is None:
+        detector = SileroVoiceActivityDetector()
+    else:
+        detector.reset()
+
+    chunk_bytes = detector.chunk_bytes()
+    usable = len(audio) - (len(audio) % chunk_bytes)
+    for start in range(0, usable, chunk_bytes):
+        if detector.process_chunk(audio[start : start + chunk_bytes]) >= threshold:
+            return True
+
+    return False
+
+
 class StreamingSpeechClipper:
     """clip_to_speech() for audio that arrives in pieces.
 
