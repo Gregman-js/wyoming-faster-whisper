@@ -12,9 +12,6 @@ RUN \
         python3 \
         python3-pip \
         python3-venv \
-        build-essential \
-        cmake \
-        python3-dev \
     \
     && python3 -m venv .venv \
     && .venv/bin/pip3 install --no-cache-dir -U \
@@ -26,7 +23,7 @@ RUN \
     \
     && .venv/bin/pip3 install --no-cache-dir \
         --extra-index-url https://www.piwheels.org/simple \
-        -e '.[zeroconf,cohere,sheptooha,sherpa,onnx-asr,qwen3-asr,funasr,hass]' \
+        -e '.[zeroconf,cohere,sherpa,onnx-asr,qwen3-asr,funasr,hass]' \
     \
     && rm -rf /var/lib/apt/lists/*
 

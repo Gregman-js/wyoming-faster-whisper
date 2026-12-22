@@ -85,9 +85,7 @@ class SheptoohaTranscriber(Transcriber):
             return ""
 
         audio = np.frombuffer(audio_bytes, dtype=np.int16).astype(np.float32) / 32768.0
-        inputs = self.feature_extractor(
-            audio, sampling_rate=_RATE, return_tensors="pt"
-        )
+        inputs = self.feature_extractor(audio, sampling_rate=_RATE, return_tensors="pt")
         inputs = {
             key: (
                 value.to(self.model.device, dtype=self.model.dtype)
