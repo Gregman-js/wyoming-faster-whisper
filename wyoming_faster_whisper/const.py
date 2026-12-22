@@ -18,6 +18,7 @@ class SttLibrary(str, Enum):
     FUNASR = "funasr"
     QWEN3_ASR = "qwen3-asr"
     COHERE = "cohere"
+    SHEPTOOHA = "sheptooha"
 
 
 AUTO_LANGUAGE = "auto"
@@ -201,6 +202,11 @@ def cohere_language(language: Optional[str]) -> Optional[str]:
 
     base = base_language(language)
     return base if base in COHERE_LANGUAGES else None
+
+
+# Sheptooha (w2v-BERT 2.0 CTC + KenLM) is a Polish-only model.
+SHEPTOOHA_MODEL = "tomek1hugme/sheptooha"
+SHEPTOOHA_LANGUAGES = {"pl"}
 
 
 # sherpa's offline default: Fluid Speech Pro (FLUID_MODEL below), a fine-tune of

@@ -28,6 +28,8 @@ from .const import (
     QWEN3_ASR_MODEL,
     QWEN3_ASR_REVISION,
     SENSE_VOICE_LANGUAGES,
+    SHEPTOOHA_LANGUAGES,
+    SHEPTOOHA_MODEL,
     SttLibrary,
     Transcriber,
     base_language,
@@ -177,6 +179,10 @@ class ModelLoader:
             and _module_available("tokenizers"),
             "has_cohere": _module_available("transformers")
             and _module_available("torch"),
+            "has_sheptooha": _module_available("transformers")
+            and _module_available("torch")
+            and _module_available("pyctcdecode")
+            and _module_available("kenlm"),
         }
         _LOGGER.debug("Backends available: %s", available)
 
@@ -213,7 +219,7 @@ class ModelLoader:
                 languages.add(language)
             elif (
                 self.model is not None
-                and stt_library != SttLibrary.COHERE
+                and stt_library not in (SttLibrary.COHERE, SttLibrary.SHEPTOOHA)
                 and language in WHISPER_LANGUAGES
             ):
                 # A custom model's languages are unknown; the backend's default
@@ -453,6 +459,18 @@ class ModelLoader:
                 vad_threshold=self.vad_threshold,
             )
 
+        if stt_library == SttLibrary.SHEPTOOHA:
+            from .sheptooha_handler import SheptoohaTranscriber  # noqa: F811
+
+            return SheptoohaTranscriber(
+                model,
+                cache_dir=self.download_dir,
+                local_files_only=local_files_only,
+                cpu_threads=self.cpu_threads,
+                device=self.device,
+                vad_threshold=self.vad_threshold,
+            )
+
         if stt_library == SttLibrary.FUNASR:
             from .funasr_handler import FunASRTranscriber  # noqa: F811
 
@@ -544,6 +562,7 @@ ALL_LANGUAGES = (
     | SENSE_VOICE_LANGUAGES
     | QWEN3_ASR_LANGUAGES
     | COHERE_LANGUAGES
+    | SHEPTOOHA_LANGUAGES
 )
 
 
@@ -567,6 +586,9 @@ def library_languages(
 
     if stt_library == SttLibrary.COHERE:
         return COHERE_LANGUAGES
+
+    if stt_library == SttLibrary.SHEPTOOHA:
+        return SHEPTOOHA_LANGUAGES
 
     # faster-whisper and transformers both run Whisper checkpoints. AUTO only
     # reaches here as a fallback, which is faster-whisper.
@@ -599,6 +621,7 @@ def guess_stt_library(
     has_funasr: bool,
     has_qwen3_asr: bool = False,
     has_cohere: bool = False,
+    has_sheptooha: bool = False,
     memory_bytes: Optional[int] = None,
 ) -> SttLibrary:
     """Resolve which speech-to-text library to use.
@@ -678,6 +701,7 @@ def guess_stt_library(
         SttLibrary.FUNASR: has_funasr,
         SttLibrary.QWEN3_ASR: has_qwen3_asr,
         SttLibrary.COHERE: has_cohere,
+        SttLibrary.SHEPTOOHA: has_sheptooha,
     }
     if not available.get(preferred_stt_library, True):
         _LOGGER.debug("Falling back to faster-whisper (missing dependencies)")
@@ -775,6 +799,9 @@ def guess_model(
 
     if stt_library == SttLibrary.COHERE:
         return COHERE_MODEL
+
+    if stt_library == SttLibrary.SHEPTOOHA:
+        return SHEPTOOHA_MODEL
 
     # faster-whisper
     if gpu:

@@ -79,6 +79,11 @@ transformers = [
 cohere = [
     "transformers[torch] @ https://github.com/huggingface/transformers/archive/4d3c8dcf9064055d92f5ff36b6b5e25706cb79c0.tar.gz",
 ]
+sheptooha = [
+    "pyctcdecode>=0.5.0",
+    "kenlm>=0.3.0",
+    "pygtrie>=2.5",
+]
 sherpa = [
     # 1.13.5: "SessionConfig." keys in provider config files, which
     # device.sherpa_session_provider() uses to turn off thread spinning.

@@ -17,6 +17,7 @@ from .const import (
     AUTO_MODEL,
     COHERE_MODEL,
     HASS_API_URL,
+    SHEPTOOHA_MODEL,
     SttLibrary,
     base_language,
 )
@@ -320,6 +321,13 @@ async def main() -> None:
 
     if (args.model == AUTO_MODEL) and (args.stt_library == SttLibrary.COHERE):
         args.model = COHERE_MODEL
+
+    if args.stt_library == SttLibrary.SHEPTOOHA and args.model in (
+        AUTO_MODEL,
+        "sheptooha",
+        SHEPTOOHA_MODEL.split("/")[-1],
+    ):
+        args.model = SHEPTOOHA_MODEL
 
     # Resolve model name
     model_name = args.model
