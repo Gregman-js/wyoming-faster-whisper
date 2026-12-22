@@ -325,7 +325,7 @@ async def main() -> None:
     if args.stt_library == SttLibrary.SHEPTOOHA and args.model in (
         AUTO_MODEL,
         "sheptooha",
-        SHEPTOOHA_MODEL.split("/")[-1],
+        SHEPTOOHA_MODEL.rsplit("/", maxsplit=1)[-1],
     ):
         args.model = SHEPTOOHA_MODEL
 
